@@ -173,11 +173,11 @@
             font-family: 'IBM Plex Sans Thai', sans-serif;
         }
         body {
-            background-color: #f6f6f2;
+            background-color: #e7f3e9;
             color: #1e293b;
         }
-        .gold-top-card {
-            border-top: 3px solid #b8942e !important;
+        .green-top-card {
+            border-top: 3px solid #287a46 !important;
         }
         .section-heading-green {
             color: #005c38;
@@ -187,7 +187,7 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #f6f6f2;
+            background: #e7f3e9;
         }
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
@@ -222,7 +222,7 @@
             .clinical-card {
                 box-shadow: none !important;
                 border: 1px solid #cbd5e1 !important;
-                border-top: 2px solid #b8942e !important;
+                border-top: 2px solid #287a46 !important;
                 break-inside: avoid;
                 margin-bottom: 12px !important;
             }
@@ -233,382 +233,27 @@
                 font-size: 12px !important;
             }
         }
+    [hidden] { display:none !important; }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- ==================== MANDATORY ACCESS GATE (SHOWN ON EVERY LOAD / LOCK) ==================== -->
-    <div id="accessGateScreen" class="no-print fixed inset-0 z-40 bg-gradient-to-br from-slate-900 via-[#003d25] to-slate-900 overflow-y-auto flex items-center justify-center p-4">
-        <div class="max-w-3xl w-full bg-white rounded-3xl shadow-2xl border border-[#b8942e]/40 overflow-hidden my-auto">
-            <!-- Top Banner -->
-            <div class="bg-gradient-to-r from-[#003d25] via-[#005c38] to-slate-900 text-white px-6 py-5 flex items-center justify-between gap-4 border-b-2 border-[#b8942e]">
-                <div>
-                    <div class="flex items-baseline gap-2 flex-wrap">
-                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight leading-tight text-white">CDSS</h1>
-                        <span class="text-xs sm:text-sm font-normal text-emerald-100/90">(Clinical Nutrition Decision Support System)</span>
-                    </div>
-                    <p class="text-xs sm:text-sm text-amber-200/95 font-medium mt-0.5">
-                        กลุ่มงานโภชนศาสตร์ โรงพยาบาลสมเด็จพระบรมราชินีนาถ ณ อำเภอนาทวี
-                    </p>
-                </div>
-
-                <!-- Icon-Only Owner Mode Button with Hover Tooltip -->
-                <div class="relative group shrink-0">
-                    <button type="button" onclick="openOwnerConsoleModal()" aria-label="โหมดเจ้าของระบบ" title="โหมดเจ้าของระบบ"
-                            class="w-10 h-10 rounded-xl bg-white/10 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/40 flex items-center justify-center transition shadow-sm cursor-pointer">
-                        <i class="fa-solid fa-user-shield text-base"></i>
-                    </button>
-                    <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute right-0 top-full mt-2 w-max bg-slate-950 text-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xl border border-amber-400/40 z-50">
-                        โหมดเจ้าของระบบ
-                    </div>
-                </div>
-            </div>
-
-            <!-- Gate Tabs: Personal Passkey Login (Default) vs First-Time Registration -->
-            <div class="p-5 sm:p-7 space-y-6">
-                <div class="flex border-b border-slate-200 gap-2 flex-wrap">
-                    <button type="button" id="gateTabLogin" onclick="switchGateTab('login')" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-[#005c38] text-[#005c38] transition cursor-pointer">
-                        <i class="fa-solid fa-key mr-1.5"></i>เข้าสู่ระบบด้วยรหัสผ่านส่วนตัว
-                    </button>
-                    <button type="button" id="gateTabRegister" onclick="switchGateTab('register')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
-                        <i class="fa-solid fa-user-plus mr-1.5"></i>ลงทะเบียนขออนุมัติ (ครั้งแรก)
-                    </button>
-                </div>
-
-                <!-- Tab 1: Personal Passkey Login (Mandatory Every Session) -->
-                <div id="gatePanelLogin" class="space-y-4">
-                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm text-emerald-950 space-y-1">
-                        <div class="font-bold flex items-center gap-1.5">
-                            <i class="fa-solid fa-shield-halved text-[#005c38]"></i>
-                            <span>ยืนยันรหัสผ่านส่วนตัวก่อนเข้าใช้งาน</span>
-                        </div>
-                        <p class="text-emerald-900/90 text-xs leading-relaxed">
-                            ขออนุมัติเพียงครั้งเดียวเพื่อรับรหัสผ่านเฉพาะตัว (เช่น <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-mono">NUT-XXXXXX</code>) แล้วใช้รหัสผ่านของตนเองเข้าใช้งานในครั้งถัดไป โดยข้อมูลผู้ป่วยและบันทึกการใช้งานจะแยกตามบัญชีของแต่ละคน
-                        </p>
-                    </div>
-
-                    <div class="space-y-3 text-xs sm:text-sm">
-                        <div>
-                            <label class="block font-semibold text-slate-700 mb-1">รหัสผ่านส่วนตัว (Personal Passkey) <span class="text-rose-500">*</span></label>
-                            <input type="password" id="personalPasskeyInput" placeholder="กรอกรหัสผ่านส่วนตัวของคุณ เช่น NUT-123456"
-                                   onkeydown="if(event.key==='Enter') loginWithPersonalPasskey()"
-                                   class="w-full rounded-xl border border-slate-300 px-3.5 py-3 font-mono text-sm sm:text-base font-bold tracking-wider uppercase focus:ring-2 focus:ring-[#005c38]">
-                        </div>
-
-                        <button type="button" id="personalLoginBtn" onclick="loginWithPersonalPasskey()" class="w-full bg-[#005c38] hover:bg-[#00482b] text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm cursor-pointer">
-                            <i class="fa-solid fa-right-to-bracket"></i>
-                            <span>เข้าสู่ระบบ</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tab 2: One-Time Registration Request -->
-                <div id="gatePanelRegister" class="hidden space-y-5">
-                    <!-- Request Status Card -->
-                    <div id="pendingRequestBox" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 text-amber-950 font-bold text-sm sm:text-base">
-                                <span id="pendingPulseDot" class="w-3 h-3 rounded-full bg-amber-500 animate-pulse"></span>
-                                <span id="pendingStatusTitle">รอการอนุมัติจากเจ้าของระบบ</span>
-                            </div>
-                            <span id="pendingReqIdBadge" class="text-xs font-mono font-bold bg-white text-slate-800 px-3 py-1 rounded-lg border border-amber-300"></span>
-                        </div>
-                        <p id="pendingStatusDesc" class="text-xs sm:text-sm text-amber-900 leading-relaxed"></p>
-
-                        <div id="issuedPasskeyBanner" class="hidden bg-emerald-100/80 border border-emerald-400 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-                            <div class="text-xs text-emerald-950">
-                                <span class="font-semibold">รหัสผ่านส่วนตัวที่ได้รับอนุมัติ:</span>
-                                <span id="issuedPasskeyValue" class="ml-1.5 font-mono text-base font-extrabold text-emerald-800 bg-white px-2.5 py-0.5 rounded border border-emerald-300"></span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="copyIssuedPasskey()" class="bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-                                    <i class="fa-regular fa-copy mr-1"></i>คัดลอกรหัส
-                                </button>
-                                <button type="button" onclick="useIssuedPasskeyToLogin()" class="bg-[#005c38] hover:bg-[#00482b] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer">
-                                    นำไปกรอกเข้าสู่ระบบ
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-xl p-3.5 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
-                            <div class="text-xs space-y-0.5">
-                                <div class="text-slate-500">รหัสคำขอของคุณ (Request ID):</div>
-                                <div id="requestPackageCode" class="font-mono text-base font-extrabold text-[#005c38] tracking-wider">REQ-000000</div>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="checkMyApprovalStatus(true)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
-                                    <i class="fa-solid fa-arrows-rotate mr-1"></i>ตรวจสอบสถานะ
-                                </button>
-                                <button type="button" onclick="copyRequestPackage()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-300 transition cursor-pointer">
-                                    <i class="fa-regular fa-copy mr-1"></i>คัดลอก Request ID
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-1">
-                            <span class="text-[11px] text-slate-600">เมื่อได้รับการอนุมัติแล้ว ให้นำรหัสผ่านส่วนตัวไปกรอกที่แท็บ "เข้าสู่ระบบด้วยรหัสผ่านส่วนตัว"</span>
-                            <button type="button" onclick="resetMyRegistrationRequest()" class="text-xs text-slate-500 hover:text-rose-600 underline cursor-pointer">
-                                ส่งคำขอใหม่
-                            </button>
-                        </div>
-                    </div>
-
-                    <form id="staffRegistrationForm" onsubmit="submitStaffRegistration(event)" class="space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-                            <div>
-                                <label class="block font-semibold text-slate-700 mb-1">ชื่อ - สกุล <span class="text-rose-500">*</span></label>
-                                <input type="text" id="regFullName" required placeholder="เช่น นางสาวพิมพ์ชนก สุขใจ"
-                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:ring-2 focus:ring-[#005c38]">
-                            </div>
-                            <div>
-                                <label class="block font-semibold text-slate-700 mb-1">ตำแหน่ง <span class="text-rose-500">*</span></label>
-                                <select id="regRole" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white focus:ring-2 focus:ring-[#005c38]">
-                                    <option value="">-- เลือกตำแหน่ง --</option>
-                                    <option value="นักกำหนดอาหารวิชาชีพ">นักกำหนดอาหารวิชาชีพ</option>
-                                    <option value="นักโภชนาการ">นักโภชนาการ</option>
-                                    <option value="พยาบาลวิชาชีพ">พยาบาลวิชาชีพ</option>
-                                    <option value="แพทย์">แพทย์</option>
-                                    <option value="เภสัชกร">เภสัชกร</option>
-                                    <option value="เจ้าหน้าที่สาธารณสุข / ผู้ช่วย">เจ้าหน้าที่สาธารณสุข / ผู้ช่วย</option>
-                                </select>
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label class="block font-semibold text-slate-700 mb-1">หน่วยงาน <span class="text-rose-500">*</span></label>
-                                <input type="text" id="regUnit" required placeholder="เช่น กลุ่มงานโภชนศาสตร์ / หอผู้ป่วยใน"
-                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:ring-2 focus:ring-[#005c38]">
-                            </div>
-                        </div>
-
-                        <div class="text-xs sm:text-sm">
-                            <label class="block font-semibold text-slate-700 mb-1">เหตุผล / หมายเหตุในการขอใช้งาน <span class="text-rose-500">*</span></label>
-                            <textarea id="regPurpose" rows="2" required placeholder="ระบุเหตุผลหรือหมายเหตุในการขอใช้งานระบบ"
-                                      class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:ring-2 focus:ring-[#005c38]"></textarea>
-                        </div>
-
-                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-                            <span><i class="fa-solid fa-fingerprint text-[#005c38] mr-1.5"></i>Device ID: <strong id="gateDeviceIdDisplay" class="font-mono text-slate-800">-</strong></span>
-                            <span id="gateSyncStatusBadge" class="text-[#005c38] font-medium"><i class="fa-solid fa-database mr-1"></i>ระบบอนุมัติและแยกข้อมูลรายบุคคล</span>
-                        </div>
-                        <div id="gateLocalModeWarning" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 leading-relaxed">
-                            <strong><i class="fa-solid fa-triangle-exclamation mr-1"></i>ยังไม่ได้ฝังลิงก์ฐานข้อมูลกลางในโค้ด:</strong> ขณะนี้เครื่องนี้ทำงานแบบ Local Mode (แยกข้อมูลเฉพาะเครื่อง) หากต้องการให้ซิงก์ข้ามเครื่อง ให้เจ้าของระบบคัดลอกโค้ด <code>EMBEDDED_CLOUD_CONFIG</code> ไปวางในไฟล์ <code>index.html</code> แล้วอัปขึ้น GitHub Pages
-                        </div>
-
-                        <button type="submit" class="w-full bg-[#005c38] hover:bg-[#00482b] text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm cursor-pointer">
-                            <i class="fa-solid fa-paper-plane"></i>
-                            <span>ส่งคำขออนุมัติรหัสผ่าน</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== OWNER CONTROL PANEL MODAL ==================== -->
-    <div id="ownerConsoleModal" class="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-        <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-            <!-- Modal Header -->
-            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b-2 border-[#b8942e]">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center border border-amber-400/40">
-                        <i class="fa-solid fa-user-shield"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-sm sm:text-base">โหมดเจ้าของระบบ</h3>
-                        <p class="text-[11px] text-slate-400">อนุมัติคำขอ ออกรหัสผ่านเฉพาะบุคคล กำหนดวันหมดอายุ ระงับสิทธิ์ และตั้งค่าระบบ</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeOwnerConsoleModal()" class="text-slate-400 hover:text-white px-2.5 py-1 rounded-lg transition cursor-pointer">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Step 1: Owner Passkey Entry -->
-            <div id="ownerLoginStep" class="p-6 sm:p-8 max-w-md mx-auto space-y-4">
-                <div class="text-center space-y-1">
-                    <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-xl mb-2">
-                        <i class="fa-solid fa-lock"></i>
-                    </div>
-                    <h4 class="font-bold text-slate-800 text-base">เข้าสู่โหมดเจ้าของระบบ</h4>
-                    <p class="text-xs text-slate-500">กรอกรหัสผ่านเจ้าของระบบเพื่อเข้าใช้งานหน้าต่างหลักได้ทันทีโดยไม่ต้องขอรหัสอนุมัติ</p>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเจ้าของระบบ (Owner Passkey)</label>
-                    <input type="password" id="ownerPasskeyInput" placeholder="กรอกรหัสผ่านเจ้าของระบบ"
-                           onkeydown="if(event.key==='Enter') verifyOwnerPasskey()"
-                           class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-amber-400">
-                    <p id="ownerDefaultPasskeyHint" class="text-[11px] text-slate-500 mt-1.5 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
-                        <i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i>ระบบเข้ารหัส SHA-256 (หากยังไม่เคยเปลี่ยนรหัส รหัสเริ่มต้นคือ <strong class="font-mono text-slate-800">NATHAWI-NUT-2026</strong>)
-                    </p>
-                </div>
-
-                <button type="button" onclick="verifyOwnerPasskey()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm shadow transition cursor-pointer">
-                    <i class="fa-solid fa-right-to-bracket mr-1.5"></i>เข้าใช้งานระบบทันที
-                </button>
-            </div>
-
-            <!-- Step 2: Authenticated Owner Dashboard -->
-            <div id="ownerDashboardStep" class="hidden p-4 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" id="ownerSubTabRequests" onclick="switchOwnerSubTab('requests')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#005c38] text-white cursor-pointer">
-                            <i class="fa-solid fa-clock-rotate-left mr-1"></i>คำขอรออนุมัติ <span id="pendingCountBadge" class="ml-1 bg-amber-400 text-slate-950 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
-                        </button>
-                        <button type="button" id="ownerSubTabUsers" onclick="switchOwnerSubTab('users')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-                            <i class="fa-solid fa-users-gear mr-1"></i>จัดการรหัสผู้ใช้งานรายบุคคล
-                        </button>
-                        <button type="button" id="ownerSubTabSettings" onclick="switchOwnerSubTab('settings')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-                            <i class="fa-solid fa-gear mr-1"></i>ตั้งค่าเจ้าของระบบ
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="refreshOwnerDashboardData()" title="รีเฟรชข้อมูล" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer">
-                            <i class="fa-solid fa-arrows-rotate"></i>
-                        </button>
-                        <button type="button" onclick="closeOwnerConsoleModal()" class="bg-[#005c38] hover:bg-[#00482b] text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-                            ไปหน้าต่างใช้งานหลัก
-                        </button>
-                        <button type="button" onclick="lockWorkspaceSession()" class="text-xs text-rose-600 hover:underline font-semibold cursor-pointer">
-                            <i class="fa-solid fa-lock mr-1"></i>ล็อกระบบ
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Sub-panel 1: Pending Requests & Direct Passkey Issuance -->
-                <div id="ownerPanelRequests" class="space-y-4">
-                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
-                        <div class="text-xs sm:text-sm font-bold text-[#005c38] flex items-center gap-1.5">
-                            <i class="fa-solid fa-id-card-clip text-amber-600"></i>
-                            <span>อนุมัติและออกรหัสผ่านเฉพาะบุคคลจาก Request ID (ข้ามเครื่อง)</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
-                            <div class="sm:col-span-2">
-                                <label class="block font-semibold text-slate-700 mb-1">Request ID (เช่น REQ-482910)</label>
-                                <input type="text" id="ownerManualReqIdInput" placeholder="กรอก Request ID..."
-                                       class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono uppercase">
-                            </div>
-                            <div>
-                                <label class="block font-semibold text-slate-700 mb-1">อายุการใช้งานรหัส</label>
-                                <select id="ownerManualExpiryDays" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2">
-                                    <option value="0">ไม่มีวันหมดอายุ</option>
-                                    <option value="7">7 วัน</option>
-                                    <option value="30" selected>30 วัน</option>
-                                    <option value="90">90 วัน</option>
-                                    <option value="180">180 วัน</option>
-                                </select>
-                            </div>
-                            <div class="flex items-end">
-                                <button type="button" onclick="generatePasskeyFromManualRequest()" class="w-full bg-[#005c38] hover:bg-[#00482b] text-white font-bold text-xs px-3 py-2.5 rounded-xl shadow-xs cursor-pointer">
-                                    <i class="fa-solid fa-key mr-1"></i>อนุมัติ & ออกรหัส
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Newly Issued Passkey Box -->
-                    <div id="issuedPasskeyBox" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-emerald-950"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>รหัสผ่านส่วนตัวที่สร้างให้ผู้ใช้งาน:</span>
-                            <button type="button" onclick="copyOwnerIssuedPasskey()" class="bg-[#005c38] hover:bg-[#00482b] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer">
-                                <i class="fa-regular fa-copy mr-1"></i>คัดลอกรหัสผ่านส่วนตัว
-                            </button>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl border border-emerald-300 px-4 py-2.5">
-                            <span class="text-xs text-slate-600 font-medium" id="ownerIssuedMetaText">ผู้ใช้งาน: -</span>
-                            <span id="ownerIssuedPasskeyCode" class="text-lg sm:text-xl font-mono font-extrabold tracking-wider text-[#005c38]">NUT-000000</span>
-                        </div>
-                    </div>
-
-                    <div class="space-y-2">
-                        <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wide">รายการคำขอรออนุมัติ</h5>
-                        <div id="ownerRequestsList" class="space-y-3"></div>
-                    </div>
-                </div>
-
-                <!-- Sub-panel 2: Per-User Passkey Management -->
-                <div id="ownerPanelUsers" class="hidden space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h5 class="text-xs sm:text-sm font-bold text-slate-800">รายชื่อผู้ใช้งานและรหัสผ่านเฉพาะบุคคล</h5>
-                        <span class="text-[11px] text-slate-500">ปรับอายุรหัส ระงับ/เปิดใช้งาน หรือสร้างรหัสใหม่ได้เฉพาะรายบุคคล</span>
-                    </div>
-                    <div id="ownerUsersList" class="space-y-3"></div>
-                </div>
-
-                <!-- Sub-panel 3: Owner Passkey, Email & Cloud Sync Settings -->
-                <div id="ownerPanelSettings" class="hidden space-y-4 text-xs sm:text-sm">
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between flex-wrap gap-2">
-                            <h5 class="font-bold text-slate-800"><i class="fa-solid fa-key text-amber-600 mr-1.5"></i>เปลี่ยนรหัสผ่านเจ้าของระบบ (เข้ารหัสลับ SHA-256 ข้ามเครื่อง)</h5>
-                            <span id="ownerHashStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ป้องกันรหัสเป็นความลับ</span>
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            เมื่อเปลี่ยนรหัสผ่านแล้ว ระบบจะบันทึกเฉพาะค่าเข้ารหัสลับ (SHA-256 Hash) ขึ้นฐานข้อมูลกลางโดยไม่เปิดเผยรหัสจริง ทำให้เข้าใช้งานด้วยรหัสใหม่ได้จากทุกเครื่อง และมีเพียงเจ้าของระบบเท่านั้นที่ทราบรหัสผ่าน
-                        </p>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div class="sm:col-span-2">
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่านเจ้าของระบบใหม่</label>
-                                <input type="password" id="newOwnerPasskeyInput" placeholder="ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)"
-                                       class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono">
-                            </div>
-                            <div class="flex items-end">
-                                <button type="button" onclick="updateOwnerPasskey()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded-xl text-xs cursor-pointer">
-                                    บันทึกรหัสผ่านลับใหม่
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 space-y-2">
-                        <h5 class="font-bold text-amber-950"><i class="fa-solid fa-envelope text-amber-600 mr-1.5"></i>อีเมลเจ้าของระบบอ้างอิง</h5>
-                        <input type="email" id="ownerEmailInput"
-                               class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono">
-                    </div>
-
-                    <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-3">
-                        <h5 class="font-bold text-sky-950"><i class="fa-solid fa-cloud text-sky-600 mr-1.5"></i>ตั้งค่าการซิงก์ข้ามเครื่อง (Firebase Realtime Database / Supabase REST)</h5>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            ใส่ลิงก์ฐานข้อมูลกลาง (เช่น Firebase Realtime Database URL) เพื่อให้รหัสผ่านเจ้าของระบบที่เปลี่ยนใหม่ รหัสผ่านส่วนตัวของผู้ใช้งานทุกคน และข้อมูลผู้ป่วยที่ประเมินแล้วซิงก์ตรงกันทุกเครื่องโดยอัตโนมัติ
-                        </p>
-                        <div class="space-y-2">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Cloud Database URL (Firebase Realtime DB หรือ Supabase REST URL)</label>
-                                <input type="url" id="ownerFirebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com"
-                                       class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon Key (เว้นว่างไว้หากใช้ Firebase Realtime Database)</label>
-                                <input type="password" id="ownerSupabaseKeyInput" placeholder="เฉพาะกรณีใช้ Supabase REST API"
-                                       class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono">
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2 pt-1">
-                                <button type="button" onclick="saveOwnerSettings()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold py-2 px-4 rounded-xl text-xs cursor-pointer">
-                                    <i class="fa-solid fa-floppy-disk mr-1"></i>บันทึกและซิงก์ทันที
-                                </button>
-                                <button type="button" onclick="copyPreconfiguredSnippet()" class="bg-white hover:bg-sky-100 text-sky-900 font-bold py-2 px-3.5 rounded-xl text-xs border border-sky-300 cursor-pointer">
-                                    <i class="fa-solid fa-code mr-1"></i>คัดลอกโค้ดฝังลิงก์ Cloud สำหรับอัปขึ้น GitHub Pages
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
+<div id="accessGateScreen" class="no-print fixed inset-0 z-40 bg-gradient-to-br from-slate-900 via-[#003d25] to-slate-900 flex items-center justify-center p-4"><form id="loginForm" class="bg-white rounded-3xl shadow-xl p-7 w-full max-w-md space-y-4"><h1 class="text-2xl font-bold text-[#005c38]">CDSS</h1><p>Clinical Nutrition Decision Support System</p><p class="text-sm">กลุ่มงานโภชนศาสตร์ โรงพยาบาลสมเด็จพระบรมราชินีนาถ ณ อำเภอนาทวี</p><label class="block">อีเมล<input id="loginEmail" type="email" required autocomplete="username" class="block w-full border rounded-xl p-3"></label><label class="block">รหัสผ่าน<input id="loginPassword" type="password" required autocomplete="current-password" class="block w-full border rounded-xl p-3"></label><button id="loginButton" disabled class="w-full bg-[#005c38] text-white rounded-xl p-3">เข้าสู่ระบบ</button><p id="loginStatus" role="status" class="text-sm">กำลังโหลด Firebase...</p><button type="button" id="resetPassword" class="text-sm underline text-[#005c38]">ลืมรหัสผ่าน</button></form></div>
+<div id="secureWorkspace" hidden inert>
     <!-- ==================== MAIN APPLICATION HEADER ==================== -->
-    <header class="no-print bg-white shadow-xs sticky top-0 z-30 border-b border-slate-200">
+    <header class="no-print bg-gradient-to-r from-[#003d25] via-[#005c38] to-slate-900 shadow-xs sticky top-0 z-30 border-b border-slate-200">
         <div class="max-w-[1640px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <!-- Left: Title in Deep Green with Gold Underline Accent (matching reference layout) -->
             <div>
-                <div class="inline-flex items-baseline gap-2 flex-wrap border-b-[3px] border-[#b8942e] pb-1">
-                    <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-[#005c38] leading-snug">
+                <div class="inline-flex items-baseline gap-2 flex-wrap border-b-[3px] border-[#287a46] pb-1">
+                    <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-white leading-snug">
                         CDSS
                     </h1>
-                    <span class="text-xs sm:text-sm font-semibold text-[#005c38]/90">
+                    <span class="text-xs sm:text-sm font-semibold text-emerald-100">
                         (Clinical Nutrition Decision Support System)
                     </span>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
+                <p class="text-xs sm:text-sm text-emerald-100 font-medium mt-1">
                     กลุ่มงานโภชนศาสตร์ โรงพยาบาลสมเด็จพระบรมราชินีนาถ ณ อำเภอนาทวี
                 </p>
             </div>
@@ -617,8 +262,8 @@
             <div class="flex items-center gap-2 flex-wrap">
                 <button type="button" id="headerCloudSyncBtn" onclick="manualCloudSyncNow()" title="คลิกเพื่อซิงก์ข้อมูลล่าสุดระหว่างเครื่อง"
                         class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-300 transition cursor-pointer">
-                    <i id="headerCloudSyncIcon" class="fa-solid fa-hard-drive text-amber-600"></i>
-                    <span id="headerCloudSyncText">Local Mode</span>
+                    <i id="headerCloudSyncIcon" class="fa-solid fa-cloud text-emerald-600"></i>
+                    <span id="headerCloudSyncText">Firebase</span>
                 </button>
 
                 <div id="activeUserBadge" class="hidden sm:flex items-center gap-1.5 bg-emerald-50 text-[#005c38] text-xs font-semibold px-3 py-1.5 rounded-xl border border-emerald-200">
@@ -669,16 +314,7 @@
                     <span class="hidden md:inline">ล็อกระบบ</span>
                 </button>
 
-                <!-- Icon-Only Owner Mode Button with Hover Tooltip -->
-                <div class="relative group">
-                    <button type="button" id="headerOwnerBtn" onclick="openOwnerConsoleModal()" aria-label="โหมดเจ้าของระบบ" title="โหมดเจ้าของระบบ"
-                            class="w-9 h-9 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold flex items-center justify-center transition cursor-pointer">
-                        <i class="fa-solid fa-user-shield text-sm"></i>
-                    </button>
-                    <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute right-0 top-full mt-2 w-max bg-slate-950 text-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xl border border-amber-400/40 z-50">
-                        โหมดเจ้าของระบบ
-                    </div>
-                </div>
+                
             </div>
         </div>
     </header>
@@ -697,7 +333,7 @@
         <div class="flex flex-col lg:flex-row gap-5 items-start">
 
             <!-- LEFT PANE: SPENT, NAF & ABCD ASSESSMENT -->
-            <section class="no-print w-full lg:w-[46%] bg-white rounded-2xl shadow-xs border border-slate-200 gold-top-card overflow-hidden flex flex-col">
+            <section class="no-print w-full lg:w-[46%] bg-white rounded-2xl shadow-xs border border-slate-200 green-top-card overflow-hidden flex flex-col">
                 <div class="bg-white border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
                     <div class="flex items-center gap-2 text-[#005c38] font-bold text-sm sm:text-base">
                         <i class="fa-solid fa-clipboard-list text-[#005c38]"></i>
@@ -708,7 +344,7 @@
                 <form id="nutritionForm" class="p-4 sm:p-5 space-y-5 overflow-y-auto lg:max-h-[calc(100vh-140px)]">
 
                     <!-- STEP 1: Patient Info & Underlying Diseases -->
-                    <div class="bg-[#fafaf7] p-4 rounded-xl border border-slate-200/90 space-y-3">
+                    <div class="bg-[#f2f8f3] p-4 rounded-xl border border-slate-200/90 space-y-3">
                         <h3 class="text-sm font-bold text-[#005c38] flex items-center gap-2 border-b border-slate-200 pb-2">
                             <span class="w-6 h-6 rounded-full bg-[#005c38] text-white text-xs flex items-center justify-center font-bold">1</span>
                             ข้อมูลผู้ป่วยและโรคประจำตัว
@@ -858,8 +494,8 @@
                     </div>
 
                     <!-- CONDITIONAL STEP: NAF (Nutrition Alert Form) -->
-                    <div id="nafContainer" class="hidden bg-amber-50/90 p-4 rounded-xl border-2 border-[#b8942e] space-y-3 shadow-xs">
-                        <div class="flex items-center justify-between border-b border-amber-300 pb-2">
+                    <div id="nafContainer" class="hidden bg-amber-50/90 p-4 rounded-xl border-2 border-[#287a46] space-y-3 shadow-xs">
+                        <div class="flex items-center justify-between border-b border-emerald-300 pb-2">
                             <h3 class="text-sm font-bold text-amber-950 flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-xs font-bold">NAF</span>
                                 แบบประเมินภาวะโภชนาการ (Nutrition Alert Form)
@@ -872,7 +508,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                             <div>
                                 <label class="block font-semibold text-amber-950 mb-1">1. รูปร่างผู้ป่วย</label>
-                                <select id="nafShape" onchange="calculateNafScore()" class="w-full rounded-lg border-amber-300 border bg-white px-2.5 py-1.5">
+                                <select id="nafShape" onchange="calculateNafScore()" class="w-full rounded-lg border-emerald-300 border bg-white px-2.5 py-1.5">
                                     <option value="0">ปกติ - อ้วน (0 คะแนน)</option>
                                     <option value="1">ผอม (1 คะแนน)</option>
                                     <option value="2">ผอมมาก (2 คะแนน)</option>
@@ -880,7 +516,7 @@
                             </div>
                             <div>
                                 <label class="block font-semibold text-amber-950 mb-1">2. น้ำหนักเปลี่ยนแปลงใน 4 สัปดาห์</label>
-                                <select id="nafWtChange" onchange="calculateNafScore()" class="w-full rounded-lg border-amber-300 border bg-white px-2.5 py-1.5">
+                                <select id="nafWtChange" onchange="calculateNafScore()" class="w-full rounded-lg border-emerald-300 border bg-white px-2.5 py-1.5">
                                     <option value="0">คงที่ / เพิ่มขึ้น (0 คะแนน)</option>
                                     <option value="1">ลดลงเล็กน้อย / ไม่ทราบ (1 คะแนน)</option>
                                     <option value="2">ลดลงมากอย่างชัดเจน (2 คะแนน)</option>
@@ -888,7 +524,7 @@
                             </div>
                             <div>
                                 <label class="block font-semibold text-amber-950 mb-1">3. ลักษณะอาหารและปริมาณที่กิน</label>
-                                <select id="nafDiet" onchange="calculateNafScore()" class="w-full rounded-lg border-amber-300 border bg-white px-2.5 py-1.5">
+                                <select id="nafDiet" onchange="calculateNafScore()" class="w-full rounded-lg border-emerald-300 border bg-white px-2.5 py-1.5">
                                     <option value="0">อาหารปกติ ปริมาณปกติ (0 คะแนน)</option>
                                     <option value="1">อาหารอ่อน / กินลดลงเหลือ 50-75% (1 คะแนน)</option>
                                     <option value="2">อาหารเหลว / กินได้ &lt; 50% (2 คะแนน)</option>
@@ -896,7 +532,7 @@
                             </div>
                             <div>
                                 <label class="block font-semibold text-amber-950 mb-1">4. อาการทาง GI ต่อเนื่อง &gt; 2 สัปดาห์</label>
-                                <select id="nafGi" onchange="calculateNafScore()" class="w-full rounded-lg border-amber-300 border bg-white px-2.5 py-1.5">
+                                <select id="nafGi" onchange="calculateNafScore()" class="w-full rounded-lg border-emerald-300 border bg-white px-2.5 py-1.5">
                                     <option value="0">ไม่มีอาการ (0 คะแนน)</option>
                                     <option value="1">เบื่ออาหาร / กลืนลำบาก (1 คะแนน)</option>
                                     <option value="2">คลื่นไส้ อาเจียน ท้องเสียรุนแรง (2 คะแนน)</option>
@@ -904,7 +540,7 @@
                             </div>
                             <div>
                                 <label class="block font-semibold text-amber-950 mb-1">5. ความสามารถในการเข้าถึงอาหาร</label>
-                                <select id="nafAccess" onchange="calculateNafScore()" class="w-full rounded-lg border-amber-300 border bg-white px-2.5 py-1.5">
+                                <select id="nafAccess" onchange="calculateNafScore()" class="w-full rounded-lg border-emerald-300 border bg-white px-2.5 py-1.5">
                                     <option value="0">ช่วยเหลือตัวเองได้ปกติ (0 คะแนน)</option>
                                     <option value="1">ต้องมีผู้ช่วยดูแล / ติดเตียงบางส่วน (1 คะแนน)</option>
                                     <option value="2">ผู้ป่วยติดเตียง / ให้อาหารทางสาย (2 คะแนน)</option>
@@ -912,7 +548,7 @@
                             </div>
                             <div>
                                 <label class="block font-semibold text-amber-950 mb-1">6. โรคประจำตัวที่ส่งผลต่อโภชนาการ</label>
-                                <select id="nafDisease" onchange="calculateNafScore()" class="w-full rounded-lg border-amber-300 border bg-white px-2.5 py-1.5">
+                                <select id="nafDisease" onchange="calculateNafScore()" class="w-full rounded-lg border-emerald-300 border bg-white px-2.5 py-1.5">
                                     <option value="0">ไม่มี / โรคทั่วไปไม่รุนแรง (0 คะแนน)</option>
                                     <option value="3">DM / HT / CKD / Stroke / ติดเชื้อ (3 คะแนน)</option>
                                     <option value="6">มะเร็ง / ติดเชื้อรุนแรง / แผลไฟไหม้ (6 คะแนน)</option>
@@ -925,7 +561,7 @@
                     </div>
 
                     <!-- STEP 3A: Anthropometry -->
-                    <div class="bg-[#fafaf7] p-4 rounded-xl border border-slate-200/90 space-y-3">
+                    <div class="bg-[#f2f8f3] p-4 rounded-xl border border-slate-200/90 space-y-3">
                         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                             <h3 class="text-sm font-bold text-[#005c38] flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-full bg-[#005c38] text-white text-xs flex items-center justify-center font-bold">A</span>
@@ -972,7 +608,7 @@
                     </div>
 
                     <!-- STEP 3B: Biochemical & Vital Signs -->
-                    <div class="bg-[#fafaf7] p-4 rounded-xl border border-slate-200/90 space-y-3">
+                    <div class="bg-[#f2f8f3] p-4 rounded-xl border border-slate-200/90 space-y-3">
                         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                             <h3 class="text-sm font-bold text-[#005c38] flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-full bg-[#005c38] text-white text-xs flex items-center justify-center font-bold">B</span>
@@ -1096,7 +732,7 @@
                     </div>
 
                     <!-- STEP 3C: Clinical Signs (Edema, Hair, Nails, GI & Dysphagia) -->
-                    <div class="bg-[#fafaf7] p-4 rounded-xl border border-slate-200/90 space-y-3">
+                    <div class="bg-[#f2f8f3] p-4 rounded-xl border border-slate-200/90 space-y-3">
                         <h3 class="text-sm font-bold text-[#005c38] flex items-center gap-2 border-b border-slate-200 pb-2">
                             <span class="w-6 h-6 rounded-full bg-[#005c38] text-white text-xs flex items-center justify-center font-bold">C</span>
                             Clinical (อาการทางคลินิก: บวมน้ำ ผม เล็บ และอาการร่วม)
@@ -1162,7 +798,7 @@
                     </div>
 
                     <!-- STEP 3D: Dietary, Food Frequency, Concordance & Tube Feeding -->
-                    <div class="bg-[#fafaf7] p-4 rounded-xl border border-slate-200/90 space-y-3">
+                    <div class="bg-[#f2f8f3] p-4 rounded-xl border border-slate-200/90 space-y-3">
                         <h3 class="text-sm font-bold text-[#005c38] flex items-center gap-2 border-b border-slate-200 pb-2">
                             <span class="w-6 h-6 rounded-full bg-[#005c38] text-white text-xs flex items-center justify-center font-bold">D</span>
                             Dietary & Enteral Feeding (การบริโภคอาหาร ความสอดคล้องกับโรค และ Tube Feeding)
@@ -1327,7 +963,7 @@
             <!-- RIGHT PANE: PES, CARE PLAN & SOAP NOTE -->
             <section class="w-full lg:w-[54%] flex flex-col gap-4 print-full-width">
 
-                <div id="emptyState" class="flex bg-white rounded-2xl shadow-xs border border-slate-200 gold-top-card p-10 text-center flex-col items-center justify-center min-h-[260px]">
+                <div id="emptyState" class="flex bg-white rounded-2xl shadow-xs border border-slate-200 green-top-card p-10 text-center flex-col items-center justify-center min-h-[260px]">
                     <div class="w-16 h-16 rounded-full bg-emerald-50 text-[#005c38] flex items-center justify-center text-2xl mb-4 border border-emerald-200">
                         <i class="fa-solid fa-stethoscope"></i>
                     </div>
@@ -1340,7 +976,7 @@
                 <div id="resultsContainer" class="hidden space-y-4">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="metricCards"></div>
 
-                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 gold-top-card overflow-hidden clinical-card">
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 green-top-card overflow-hidden clinical-card">
                         <div class="bg-white border-b border-slate-100 px-4 py-2.5 flex items-center justify-between">
                             <div class="flex items-center gap-2 font-bold text-[#005c38] text-sm sm:text-base">
                                 <span class="w-6 h-6 rounded-md bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-bold">1</span>
@@ -1351,26 +987,26 @@
                             </button>
                         </div>
                         <div class="p-4">
-                            <div id="assessmentOutput" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed bg-[#fafaf7] p-3.5 rounded-xl border border-slate-200/70"></div>
+                            <div id="assessmentOutput" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed bg-[#f2f8f3] p-3.5 rounded-xl border border-slate-200/70"></div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 gold-top-card overflow-hidden clinical-card">
-                        <div class="bg-amber-50/50 border-b border-amber-200/70 px-4 py-2.5 flex items-center justify-between">
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 green-top-card overflow-hidden clinical-card">
+                        <div class="bg-amber-50/50 border-b border-emerald-200/70 px-4 py-2.5 flex items-center justify-between">
                             <div class="flex items-center gap-2 font-bold text-amber-950 text-sm sm:text-base">
                                 <span class="w-6 h-6 rounded-md bg-amber-200/80 text-amber-900 flex items-center justify-center text-xs font-bold">2</span>
                                 <span>คำวินิจฉัยปัญหาทางโภชนาการ (PES Statement)</span>
                             </div>
-                            <button type="button" onclick="copyTextFromElement('pesOutput', 'คัดลอก PES Statement แล้ว')" class="no-print text-xs font-medium bg-white hover:bg-amber-50 text-amber-900 px-2.5 py-1 rounded-lg border border-amber-300 transition flex items-center gap-1 cursor-pointer">
+                            <button type="button" onclick="copyTextFromElement('pesOutput', 'คัดลอก PES Statement แล้ว')" class="no-print text-xs font-medium bg-white hover:bg-amber-50 text-amber-900 px-2.5 py-1 rounded-lg border border-emerald-300 transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-regular fa-copy"></i> คัดลอก
                             </button>
                         </div>
                         <div class="p-4">
-                            <div id="pesOutput" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-amber-50/30 p-3.5 rounded-xl border border-amber-100 font-medium"></div>
+                            <div id="pesOutput" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-amber-50/30 p-3.5 rounded-xl border border-emerald-100 font-medium"></div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 gold-top-card overflow-hidden clinical-card">
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 green-top-card overflow-hidden clinical-card">
                         <div class="bg-emerald-50/50 border-b border-emerald-200/70 px-4 py-2.5 flex items-center justify-between">
                             <div class="flex items-center gap-2 font-bold text-[#005c38] text-sm sm:text-base">
                                 <span class="w-6 h-6 rounded-md bg-emerald-200/80 text-[#005c38] flex items-center justify-center text-xs font-bold">3</span>
@@ -1397,7 +1033,7 @@
                         </button>
                     </div>
 
-                    <div id="soapNoteSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 gold-top-card overflow-hidden clinical-card">
+                    <div id="soapNoteSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 green-top-card overflow-hidden clinical-card">
                         <div class="bg-gradient-to-r from-[#005c38] to-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
                                 <i class="fa-solid fa-file-signature text-amber-300"></i>
@@ -1412,7 +1048,7 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="p-4 bg-[#fafaf7]">
+                        <div class="p-4 bg-[#f2f8f3]">
                             <textarea id="soapNoteTextarea" rows="18" class="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-xs sm:text-sm font-sans text-slate-800 leading-relaxed focus:ring-2 focus:ring-[#005c38] focus:border-[#005c38] shadow-inner"></textarea>
                             <div class="no-print mt-2 flex items-center justify-between text-xs text-slate-500">
                                 <span>* แก้ไขข้อความในกล่องได้โดยตรงก่อนคัดลอกหรือสั่งพิมพ์</span>
@@ -1477,9 +1113,10 @@
         </section>
     </main>
 
+</div>
     <!-- Toast Notification -->
     <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-[#b8942e]/50 flex items-center gap-3 text-sm font-medium">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-[#287a46]/50 flex items-center gap-3 text-sm font-medium">
             <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <i class="fa-solid fa-check"></i>
             </div>
@@ -1504,996 +1141,11 @@
     </div>
 
     <script>
-        const REGISTRY_BASE_KEY = 'nathawi_cdss_user_registry_v4_';
-        const ACCESS_CONFIG_KEY = 'nathawi_cdss_access_config_v4';
-        const DEVICE_ID_KEY = 'nathawi_cdss_device_id_v4';
-        const DEFAULT_OWNER_PASSKEY = 'NATHAWI-NUT-2026';
-        const OWNER_CRYPTO_SALT = 'NATHAWI-CDSS-OWNER-SECRET-SALT-2026';
-        const DEFAULT_OWNER_EMAIL = 'myna.madeena@gmail.com';
-        const PASSKEY_SALT = 'NATHAWI-CDSS-USER-KEY-2026';
-
-        // Embedded Cloud Configuration (Owner can paste URL in Settings & export pre-configured code for GitHub Pages)
-        const EMBEDDED_CLOUD_CONFIG = {
-            databaseUrl: 'https://nathawi-nutrition-cdss-default-rtdb.asia-southeast1.firebasedatabase.app',
-            supabaseAnonKey: ''
-        };
-
-        let currentClinicalState = null;
-        let nafManualOverride = false;
-        let activeSession = null; // { mode: 'owner' | 'user', userId: string, fullName: string, role: string, unit: string }
-        let approvalPollTimer = null;
-
-        // ==================== CRYPTOGRAPHIC HASHING & CROSS-DEVICE CLOUD SYNC ====================
-        async function hashSecretPasskey(plainSecret) {
-            const raw = `${OWNER_CRYPTO_SALT}::${String(plainSecret || '').trim()}`;
-            if (window.crypto && window.crypto.subtle) {
-                const encoder = new TextEncoder();
-                const data = encoder.encode(raw);
-                const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
-                const hashArray = Array.from(new Uint8Array(hashBuffer));
-                return 'sha256:' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-            }
-            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-            for (let i = 0; i < raw.length; i++) {
-                const ch = raw.charCodeAt(i);
-                h1 = Math.imul(h1 ^ ch, 2654435761);
-                h2 = Math.imul(h2 ^ ch, 1597334677);
-            }
-            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-            return 'fallback:' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
-        }
-
-        function getOrCreateDeviceId() {
-            let devId = localStorage.getItem(DEVICE_ID_KEY);
-            if (!devId) {
-                const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
-                devId = `DEV-${rand}`;
-                localStorage.setItem(DEVICE_ID_KEY, devId);
-            }
-            return devId;
-        }
-
-        function getAccessConfig() {
-            try {
-                const raw = JSON.parse(localStorage.getItem(ACCESS_CONFIG_KEY));
-                return {
-                    ownerPasskeyHash: (raw && raw.ownerPasskeyHash) ? raw.ownerPasskeyHash : '',
-                    ownerUpdatedAtMs: (raw && raw.ownerUpdatedAtMs) ? raw.ownerUpdatedAtMs : 0,
-                    ownerEmail: (raw && raw.ownerEmail) ? raw.ownerEmail : DEFAULT_OWNER_EMAIL,
-                    firebaseUrl: (raw && raw.firebaseUrl) ? raw.firebaseUrl : (EMBEDDED_CLOUD_CONFIG.databaseUrl || ''),
-                    supabaseAnonKey: (raw && raw.supabaseAnonKey) ? raw.supabaseAnonKey : (EMBEDDED_CLOUD_CONFIG.supabaseAnonKey || ''),
-                    requests: (raw && Array.isArray(raw.requests)) ? raw.requests : [],
-                    users: (raw && Array.isArray(raw.users)) ? raw.users : []
-                };
-            } catch (e) {
-                return {
-                    ownerPasskeyHash: '',
-                    ownerUpdatedAtMs: 0,
-                    ownerEmail: DEFAULT_OWNER_EMAIL,
-                    firebaseUrl: EMBEDDED_CLOUD_CONFIG.databaseUrl || '',
-                    supabaseAnonKey: EMBEDDED_CLOUD_CONFIG.supabaseAnonKey || '',
-                    requests: [],
-                    users: []
-                };
-            }
-        }
-
-        function saveAccessConfig(cfg) {
-            localStorage.setItem(ACCESS_CONFIG_KEY, JSON.stringify(cfg));
-        }
-
-        function isSupabaseEndpoint(url, anonKey) {
-            return Boolean(anonKey && url && url.includes('supabase'));
-        }
-
-        async function cloudWriteNode(path, payload, cfg = getAccessConfig()) {
-            const baseUrl = (cfg.firebaseUrl || '').trim().replace(/\/+$/, '');
-            if (!baseUrl) return false;
-            try {
-                if (isSupabaseEndpoint(baseUrl, cfg.supabaseAnonKey)) {
-                    const res = await fetch(`${baseUrl}/rest/v1/cdss_kv_store?on_conflict=node_key`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'apikey': cfg.supabaseAnonKey,
-                            'Authorization': `Bearer ${cfg.supabaseAnonKey}`,
-                            'Prefer': 'resolution=merge-duplicates'
-                        },
-                        body: JSON.stringify({ node_key: path, payload, updated_at: new Date().toISOString() })
-                    });
-                    return res.ok;
-                } else {
-                    const res = await fetch(`${baseUrl}/${path}.json`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    return res.ok;
-                }
-            } catch (e) {
-                return false;
-            }
-        }
-
-        async function cloudReadNode(path, cfg = getAccessConfig()) {
-            const baseUrl = (cfg.firebaseUrl || '').trim().replace(/\/+$/, '');
-            if (!baseUrl) return null;
-            try {
-                if (isSupabaseEndpoint(baseUrl, cfg.supabaseAnonKey)) {
-                    const res = await fetch(`${baseUrl}/rest/v1/cdss_kv_store?node_key=eq.${encodeURIComponent(path)}&select=payload`, {
-                        headers: {
-                            'apikey': cfg.supabaseAnonKey,
-                            'Authorization': `Bearer ${cfg.supabaseAnonKey}`
-                        }
-                    });
-                    if (!res.ok) return null;
-                    const rows = await res.json();
-                    return Array.isArray(rows) && rows.length > 0 ? rows[0].payload : null;
-                } else {
-                    const res = await fetch(`${baseUrl}/${path}.json`);
-                    if (!res.ok) return null;
-                    return await res.json();
-                }
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function generatePersonalPasskey(seedStr) {
-            const source = `${PASSKEY_SALT}::${String(seedStr || '')}::${Date.now()}::${Math.random()}`;
-            let hash = 2166136261;
-            for (let i = 0; i < source.length; i++) {
-                hash ^= source.charCodeAt(i);
-                hash = Math.imul(hash, 16777619);
-            }
-            const sixDigits = (Math.abs(hash) % 900000) + 100000;
-            return `NUT-${sixDigits}`;
-        }
-
-        function computeExpiresAtMs(expiryDays) {
-            const days = parseInt(expiryDays, 10) || 0;
-            if (days <= 0) return null;
-            return Date.now() + days * 24 * 60 * 60 * 1000;
-        }
-
-        function formatExpiryLabel(expiresAtMs) {
-            if (!expiresAtMs) return 'ไม่มีวันหมดอายุ';
-            return new Date(expiresAtMs).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
-        }
-
-        function evaluateUserAccountStatus(user) {
-            if (!user) return { valid: false, reason: 'ไม่พบบัญชีผู้ใช้งาน' };
-            if (user.status === 'suspended') {
-                return { valid: false, reason: 'รหัสผ่านส่วนตัวนี้ถูกระงับการใช้งานชั่วคราวโดยเจ้าของระบบ' };
-            }
-            if (user.expiresAtMs && Date.now() > user.expiresAtMs) {
-                return { valid: false, reason: `รหัสผ่านส่วนตัวนี้หมดอายุแล้ว (หมดอายุเมื่อ ${formatExpiryLabel(user.expiresAtMs)}) กรุณาติดต่อเจ้าของระบบเพื่อต่ออายุ` };
-            }
-            return { valid: true, reason: '' };
-        }
-
-        async function syncPushOwnerAuthToCloud(ownerAuthObj, cfg = getAccessConfig()) {
-            await cloudWriteNode('cdss_system/owner_auth', ownerAuthObj, cfg);
-        }
-
-        async function syncPushRequestToCloud(req, cfg = getAccessConfig()) {
-            await cloudWriteNode(`cdss_system/requests/${encodeURIComponent(req.requestId)}`, req, cfg);
-        }
-
-        async function syncPushUserToCloud(user, cfg = getAccessConfig()) {
-            await cloudWriteNode(`cdss_system/users/${encodeURIComponent(user.userId)}`, user, cfg);
-        }
-
-        async function syncPushUserRegistryToCloud(userId, records, cfg = getAccessConfig()) {
-            if (!userId) return;
-            await cloudWriteNode(`cdss_system/patients/${encodeURIComponent(userId)}`, records, cfg);
-        }
-
-        async function syncPullUserRegistryFromCloud(userId, cfg = getAccessConfig()) {
-            if (!userId || !cfg.firebaseUrl) return null;
-            const remoteData = await cloudReadNode(`cdss_system/patients/${encodeURIComponent(userId)}`, cfg);
-            if (!remoteData) return null;
-            const remoteList = Array.isArray(remoteData)
-                ? remoteData
-                : (typeof remoteData === 'object' ? Object.values(remoteData) : []);
-            const localList = getRegistry();
-            const mergedMap = new Map();
-            localList.forEach(item => { if (item && item.id) mergedMap.set(item.id, item); });
-            remoteList.forEach(item => {
-                if (!item || !item.id) return;
-                const existing = mergedMap.get(item.id);
-                if (!existing || (item.updatedAt || '') >= (existing.updatedAt || '')) {
-                    mergedMap.set(item.id, item);
-                }
-            });
-            const mergedArr = Array.from(mergedMap.values()).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-            saveRegistry(mergedArr, false);
-            return mergedArr;
-        }
-
-        function updateCloudSyncBadge(state, detailText = '') {
-            const icon = document.getElementById('headerCloudSyncIcon');
-            const text = document.getElementById('headerCloudSyncText');
-            const gateBadge = document.getElementById('gateSyncStatusBadge');
-            const localWarn = document.getElementById('gateLocalModeWarning');
-            if (!icon || !text) return;
-
-            if (state === 'synced') {
-                icon.className = 'fa-solid fa-cloud-check text-emerald-600';
-                text.textContent = detailText || 'Cloud Synced';
-                if (gateBadge) gateBadge.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-600 mr-1"></i>เชื่อมต่อ Cloud ข้ามเครื่องแล้ว`;
-                if (localWarn) localWarn.classList.add('hidden');
-            } else if (state === 'syncing') {
-                icon.className = 'fa-solid fa-arrows-rotate fa-spin text-sky-600';
-                text.textContent = 'กำลังซิงก์...';
-            } else if (state === 'error') {
-                icon.className = 'fa-solid fa-cloud-exclamation text-rose-600';
-                text.textContent = 'ออฟไลน์ (Local)';
-                if (gateBadge) gateBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>ไม่สามารถติดต่อ Cloud ใช้ข้อมูลในเครื่องชั่วคราว`;
-                if (localWarn) localWarn.classList.remove('hidden');
-            } else {
-                icon.className = 'fa-solid fa-hard-drive text-amber-600';
-                text.textContent = 'Local Mode';
-                if (gateBadge) gateBadge.innerHTML = `<i class="fa-solid fa-database mr-1"></i>โหมดในเครื่อง (ตั้งค่า Cloud URL ในโหมดเจ้าของระบบเพื่อซิงก์ข้ามเครื่อง)`;
-                if (localWarn) localWarn.classList.remove('hidden');
-            }
-        }
-
-        async function mergeCloudStateIfConfigured(showSpinner = false) {
-            const cfg = getAccessConfig();
-            if (!cfg.firebaseUrl) {
-                updateCloudSyncBadge('local');
-                return cfg;
-            }
-            if (showSpinner) updateCloudSyncBadge('syncing');
-
-            try {
-                const [remoteOwnerAuth, reqData, usrData] = await Promise.all([
-                    cloudReadNode('cdss_system/owner_auth', cfg),
-                    cloudReadNode('cdss_system/requests', cfg),
-                    cloudReadNode('cdss_system/users', cfg)
-                ]);
-
-                if (remoteOwnerAuth && remoteOwnerAuth.ownerPasskeyHash) {
-                    if ((remoteOwnerAuth.ownerUpdatedAtMs || 0) >= (cfg.ownerUpdatedAtMs || 0)) {
-                        cfg.ownerPasskeyHash = remoteOwnerAuth.ownerPasskeyHash;
-                        cfg.ownerUpdatedAtMs = remoteOwnerAuth.ownerUpdatedAtMs || Date.now();
-                    }
-                } else if (cfg.ownerPasskeyHash) {
-                    await syncPushOwnerAuthToCloud({
-                        ownerPasskeyHash: cfg.ownerPasskeyHash,
-                        ownerUpdatedAtMs: cfg.ownerUpdatedAtMs || Date.now()
-                    }, cfg);
-                }
-
-                const pulledReqs = reqData && typeof reqData === 'object' ? Object.values(reqData) : [];
-                const reqMap = new Map();
-                cfg.requests.forEach(r => reqMap.set(r.requestId, r));
-                pulledReqs.forEach(r => { if (r && r.requestId) reqMap.set(r.requestId, r); });
-                cfg.requests = Array.from(reqMap.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-
-                const pulledUsers = usrData && typeof usrData === 'object' ? Object.values(usrData) : [];
-                const usrMap = new Map();
-                cfg.users.forEach(u => usrMap.set(u.userId, u));
-                pulledUsers.forEach(u => {
-                    if (!u || !u.userId) return;
-                    const localU = usrMap.get(u.userId);
-                    if (!localU || (u.updatedAtMs || 0) >= (localU.updatedAtMs || 0)) {
-                        usrMap.set(u.userId, u);
-                    }
-                });
-                cfg.users = Array.from(usrMap.values());
-
-                saveAccessConfig(cfg);
-                updateCloudSyncBadge('synced');
-                return cfg;
-            } catch (e) {
-                updateCloudSyncBadge('error');
-                return cfg;
-            }
-        }
-
-        async function manualCloudSyncNow() {
-            const cfg = await mergeCloudStateIfConfigured(true);
-            if (!cfg.firebaseUrl) {
-                showAlertModal('ยังไม่ได้เชื่อมต่อฐานข้อมูลออนไลน์ข้ามเครื่อง กรุณาให้เจ้าของระบบตั้งค่า Cloud Database URL ในโหมดเจ้าของระบบ');
-                return;
-            }
-            if (activeSession && activeSession.userId) {
-                await syncPullUserRegistryFromCloud(activeSession.userId, cfg);
-                refreshPatientRegistryDropdown();
-            }
-            showToast('ซิงก์ข้อมูลรหัสผ่านและทะเบียนผู้ป่วยล่าสุดเรียบร้อยแล้ว');
-        }
-
-        // Always show Access Gate on load unless a session is actively entered during this run
-        function showMandatoryAccessGate() {
-            const devId = getOrCreateDeviceId();
-            document.getElementById('gateDeviceIdDisplay').textContent = devId;
-            const cfg = getAccessConfig();
-
-            const ownerHint = document.getElementById('ownerDefaultPasskeyHint');
-            if (ownerHint) {
-                ownerHint.innerHTML = cfg.ownerPasskeyHash
-                    ? `<i class="fa-solid fa-lock text-emerald-600 mr-1"></i>เจ้าของระบบได้เปลี่ยนรหัสผ่านส่วนตัวแล้ว (เข้ารหัสลับ SHA-256 ข้ามเครื่อง)`
-                    : `<i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i>ระบบเข้ารหัส SHA-256 (หากยังไม่เคยเปลี่ยนรหัส รหัสเริ่มต้นคือ <strong class="font-mono text-slate-800">NATHAWI-NUT-2026</strong>)`;
-            }
-
-            const gateEl = document.getElementById('accessGateScreen');
-            if (activeSession) {
-                gateEl.classList.add('hidden');
-                stopApprovalPolling();
-                updateActiveUserUI();
-                return;
-            }
-
-            gateEl.classList.remove('hidden');
-            updateActiveUserUI();
-
-            const myReq = cfg.requests.find(r => r.deviceId === devId);
-            const pendingBox = document.getElementById('pendingRequestBox');
-            const pulseDot = document.getElementById('pendingPulseDot');
-            const issuedBanner = document.getElementById('issuedPasskeyBanner');
-
-            if (myReq) {
-                pendingBox.classList.remove('hidden');
-                document.getElementById('pendingReqIdBadge').textContent = myReq.requestId;
-                document.getElementById('requestPackageCode').textContent = myReq.requestId;
-
-                const matchedUser = cfg.users.find(u => u.requestId === myReq.requestId || (myReq.issuedPasskey && u.passkey === myReq.issuedPasskey));
-                if (myReq.status === 'approved' && matchedUser) {
-                    pendingBox.className = 'bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 sm:p-5 space-y-3';
-                    pulseDot.className = 'w-3 h-3 rounded-full bg-emerald-500';
-                    document.getElementById('pendingStatusTitle').textContent = 'คำขอได้รับการอนุมัติแล้ว';
-                    document.getElementById('pendingStatusDesc').textContent = `เจ้าของระบบอนุมัติรหัสผ่านส่วนตัวสำหรับ ${myReq.fullName} (${myReq.role}) เรียบร้อยแล้ว`;
-                    issuedBanner.classList.remove('hidden');
-                    document.getElementById('issuedPasskeyValue').textContent = matchedUser.passkey;
-                    document.getElementById('personalPasskeyInput').value = matchedUser.passkey;
-                    stopApprovalPolling();
-                } else {
-                    issuedBanner.classList.add('hidden');
-                    pendingBox.className = 'bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 space-y-3';
-                    pulseDot.className = 'w-3 h-3 rounded-full bg-amber-500 animate-pulse';
-                    document.getElementById('pendingStatusTitle').textContent = 'รอการอนุมัติจากเจ้าของระบบ';
-                    document.getElementById('pendingStatusDesc').textContent = `บันทึกคำขอของ ${myReq.fullName} (${myReq.role} - ${myReq.unit}) เรียบร้อยแล้ว กรุณารอเจ้าของระบบอนุมัติรหัสผ่านส่วนตัว`;
-                    startApprovalPolling();
-                }
-            } else {
-                pendingBox.classList.add('hidden');
-                issuedBanner.classList.add('hidden');
-                stopApprovalPolling();
-            }
-        }
-
-        function updateActiveUserUI() {
-            const badge = document.getElementById('activeUserBadge');
-            const label = document.getElementById('activeUserNameLabel');
-            if (!activeSession) {
-                badge.classList.add('hidden');
-                label.textContent = '-';
-                return;
-            }
-            badge.classList.remove('hidden');
-            label.textContent = activeSession.mode === 'owner'
-                ? 'เจ้าของระบบ (Owner)'
-                : `${activeSession.fullName} (${activeSession.passkey})`;
-        }
-
-        function startApprovalPolling() {
-            if (approvalPollTimer) return;
-            approvalPollTimer = setInterval(() => {
-                checkMyApprovalStatus(false);
-            }, 3000);
-        }
-
-        function stopApprovalPolling() {
-            if (approvalPollTimer) {
-                clearInterval(approvalPollTimer);
-                approvalPollTimer = null;
-            }
-        }
-
-        async function checkMyApprovalStatus(manualTrigger = false) {
-            const cfg = await mergeCloudStateIfConfigured();
-            const devId = getOrCreateDeviceId();
-            const myReq = cfg.requests.find(r => r.deviceId === devId);
-            const matchedUser = myReq
-                ? cfg.users.find(u => u.requestId === myReq.requestId || (myReq.issuedPasskey && u.passkey === myReq.issuedPasskey))
-                : null;
-
-            showMandatoryAccessGate();
-            if (manualTrigger) {
-                if (myReq && myReq.status === 'approved' && matchedUser) {
-                    showToast(`ได้รับรหัสผ่านส่วนตัว ${matchedUser.passkey} แล้ว`);
-                } else {
-                    showToast('สถานะปัจจุบัน: รอการอนุมัติจากเจ้าของระบบ');
-                }
-            }
-        }
-
-        function switchGateTab(tab) {
-            const loginTab = document.getElementById('gateTabLogin');
-            const regTab = document.getElementById('gateTabRegister');
-            const loginPanel = document.getElementById('gatePanelLogin');
-            const regPanel = document.getElementById('gatePanelRegister');
-
-            if (tab === 'login') {
-                loginTab.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-[#005c38] text-[#005c38] transition cursor-pointer';
-                regTab.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
-                loginPanel.classList.remove('hidden');
-                regPanel.classList.add('hidden');
-            } else {
-                regTab.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-[#005c38] text-[#005c38] transition cursor-pointer';
-                loginTab.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
-                regPanel.classList.remove('hidden');
-                loginPanel.classList.add('hidden');
-            }
-        }
-
-        async function submitStaffRegistration(event) {
-            event.preventDefault();
-            const fullName = document.getElementById('regFullName').value.trim();
-            const role = document.getElementById('regRole').value;
-            const unit = document.getElementById('regUnit').value.trim();
-            const purpose = document.getElementById('regPurpose').value.trim();
-
-            if (!fullName || !role || !unit || !purpose) {
-                showAlertModal('กรุณากรอกข้อมูลการลงทะเบียนให้ครบทุกช่อง');
-                return;
-            }
-
-            const devId = getOrCreateDeviceId();
-            const sixDigits = Math.floor(100000 + Math.random() * 900000);
-            const requestId = `REQ-${sixDigits}`;
-
-            const newReq = {
-                requestId,
-                deviceId: devId,
-                fullName,
-                role,
-                unit,
-                purpose,
-                status: 'pending',
-                submittedAt: new Date().toLocaleString('th-TH'),
-                createdAtMs: Date.now()
-            };
-
-            const cfg = getAccessConfig();
-            cfg.requests = cfg.requests.filter(r => r.deviceId !== devId);
-            cfg.requests.unshift(newReq);
-            saveAccessConfig(cfg);
-
-            await syncPushRequestToCloud(newReq, cfg);
-            showMandatoryAccessGate();
-            showToast(`ส่งคำขอ ${requestId} เรียบร้อยแล้ว`);
-        }
-
-        function resetMyRegistrationRequest() {
-            const devId = getOrCreateDeviceId();
-            const cfg = getAccessConfig();
-            cfg.requests = cfg.requests.filter(r => r.deviceId !== devId);
-            saveAccessConfig(cfg);
-            showMandatoryAccessGate();
-        }
-
-        function copyRequestPackage() {
-            const reqId = document.getElementById('requestPackageCode').textContent.trim();
-            if (reqId) copyToClipboard(reqId, `คัดลอก ${reqId} เรียบร้อยแล้ว`);
-        }
-
-        function copyIssuedPasskey() {
-            const key = document.getElementById('issuedPasskeyValue').textContent.trim();
-            if (key) copyToClipboard(key, `คัดลอกรหัสผ่านส่วนตัว ${key} เรียบร้อยแล้ว`);
-        }
-
-        function useIssuedPasskeyToLogin() {
-            const key = document.getElementById('issuedPasskeyValue').textContent.trim();
-            if (!key) return;
-            document.getElementById('personalPasskeyInput').value = key;
-            switchGateTab('login');
-        }
-
-        async function loginWithPersonalPasskey() {
-            const enteredKey = document.getElementById('personalPasskeyInput').value.trim().toUpperCase();
-            if (!enteredKey) {
-                showAlertModal('กรุณากรอกรหัสผ่านส่วนตัวของคุณ');
-                return;
-            }
-
-            const loginBtn = document.getElementById('personalLoginBtn');
-            if (loginBtn) loginBtn.disabled = true;
-
-            try {
-                const cfg = await mergeCloudStateIfConfigured(true);
-                const matchedUser = cfg.users.find(u => String(u.passkey || '').toUpperCase() === enteredKey);
-
-                if (!matchedUser) {
-                    showAlertModal('ไม่พบรหัสผ่านส่วนตัวนี้ในระบบ กรุณาตรวจสอบรหัสหรือลงทะเบียนขออนุมัติ');
-                    return;
-                }
-
-                const statusCheck = evaluateUserAccountStatus(matchedUser);
-                if (!statusCheck.valid) {
-                    showAlertModal(statusCheck.reason);
-                    return;
-                }
-
-                matchedUser.lastLoginAt = new Date().toLocaleString('th-TH');
-                matchedUser.updatedAtMs = Date.now();
-                saveAccessConfig(cfg);
-                await syncPushUserToCloud(matchedUser, cfg);
-
-                activeSession = {
-                    mode: 'user',
-                    userId: matchedUser.userId,
-                    passkey: matchedUser.passkey,
-                    fullName: matchedUser.fullName,
-                    role: matchedUser.role,
-                    unit: matchedUser.unit
-                };
-
-                await syncPullUserRegistryFromCloud(matchedUser.userId, cfg);
-
-                document.getElementById('personalPasskeyInput').value = '';
-                showMandatoryAccessGate();
-                refreshPatientRegistryDropdown();
-                showToast(`เข้าสู่ระบบสำเร็จ: ${matchedUser.fullName}`);
-            } finally {
-                if (loginBtn) loginBtn.disabled = false;
-            }
-        }
-
-        function lockWorkspaceSession() {
-            activeSession = null;
-            currentClinicalState = null;
-            closeOwnerConsoleModal();
-            showMandatoryAccessGate();
-            showToast('ล็อกระบบเรียบร้อยแล้ว กรุณากรอกรหัสผ่านก่อนเข้าใช้งานครั้งถัดไป');
-        }
-
-        // ==================== OWNER CONSOLE FUNCTIONS ====================
-        async function openOwnerConsoleModal() {
-            const modal = document.getElementById('ownerConsoleModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            const cfg = await mergeCloudStateIfConfigured(true);
-            document.getElementById('ownerEmailInput').value = cfg.ownerEmail || DEFAULT_OWNER_EMAIL;
-            document.getElementById('ownerFirebaseUrlInput').value = cfg.firebaseUrl || '';
-            document.getElementById('ownerSupabaseKeyInput').value = cfg.supabaseAnonKey || '';
-
-            const hashBadge = document.getElementById('ownerHashStatusBadge');
-            if (hashBadge) {
-                hashBadge.textContent = cfg.ownerPasskeyHash ? 'ใช้รหัสลับใหม่ของเจ้าของระบบแล้ว' : 'ใช้รหัสเริ่มต้น (แนะนำให้เปลี่ยน)';
-            }
-
-            if (activeSession && activeSession.mode === 'owner') {
-                document.getElementById('ownerLoginStep').classList.add('hidden');
-                document.getElementById('ownerDashboardStep').classList.remove('hidden');
-                renderOwnerDashboard();
-            } else {
-                document.getElementById('ownerLoginStep').classList.remove('hidden');
-                document.getElementById('ownerDashboardStep').classList.add('hidden');
-                document.getElementById('ownerPasskeyInput').value = '';
-                setTimeout(() => document.getElementById('ownerPasskeyInput').focus(), 50);
-            }
-        }
-
-        function closeOwnerConsoleModal() {
-            const modal = document.getElementById('ownerConsoleModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        async function verifyOwnerPasskey() {
-            const entered = document.getElementById('ownerPasskeyInput').value.trim();
-            if (!entered) {
-                showAlertModal('กรุณากรอกรหัสผ่านเจ้าของระบบ');
-                return;
-            }
-
-            const cfg = await mergeCloudStateIfConfigured(true);
-            const enteredHash = await hashSecretPasskey(entered);
-            const targetHash = cfg.ownerPasskeyHash
-                ? cfg.ownerPasskeyHash
-                : await hashSecretPasskey(DEFAULT_OWNER_PASSKEY);
-
-            if (enteredHash === targetHash) {
-                activeSession = {
-                    mode: 'owner',
-                    userId: 'OWNER_ACCOUNT',
-                    passkey: 'OWNER',
-                    fullName: 'เจ้าของระบบ',
-                    role: 'ผู้ดูแลระบบ',
-                    unit: 'กลุ่มงานโภชนศาสตร์'
-                };
-
-                await syncPullUserRegistryFromCloud('OWNER_ACCOUNT', cfg);
-
-                document.getElementById('accessGateScreen').classList.add('hidden');
-                stopApprovalPolling();
-                updateActiveUserUI();
-                refreshPatientRegistryDropdown();
-
-                document.getElementById('ownerLoginStep').classList.add('hidden');
-                document.getElementById('ownerDashboardStep').classList.remove('hidden');
-                renderOwnerDashboard();
-                showToast('เข้าสู่ระบบในโหมดเจ้าของระบบเรียบร้อยแล้ว');
-            } else {
-                showAlertModal('รหัสผ่านเจ้าของระบบไม่ถูกต้อง');
-            }
-        }
-
-        function switchOwnerSubTab(sub) {
-            const reqTab = document.getElementById('ownerSubTabRequests');
-            const usrTab = document.getElementById('ownerSubTabUsers');
-            const setTab = document.getElementById('ownerSubTabSettings');
-
-            const reqPanel = document.getElementById('ownerPanelRequests');
-            const usrPanel = document.getElementById('ownerPanelUsers');
-            const setPanel = document.getElementById('ownerPanelSettings');
-
-            const activeCls = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#005c38] text-white cursor-pointer';
-            const inactiveCls = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
-
-            reqTab.className = sub === 'requests' ? activeCls : inactiveCls;
-            usrTab.className = sub === 'users' ? activeCls : inactiveCls;
-            setTab.className = sub === 'settings' ? activeCls : inactiveCls;
-
-            reqPanel.classList.toggle('hidden', sub !== 'requests');
-            usrPanel.classList.toggle('hidden', sub !== 'users');
-            setPanel.classList.toggle('hidden', sub !== 'settings');
-
-            renderOwnerDashboard();
-        }
-
-        async function refreshOwnerDashboardData() {
-            await mergeCloudStateIfConfigured();
-            renderOwnerDashboard();
-            showToast('รีเฟรชข้อมูลคำขอและบัญชีผู้ใช้งานแล้ว');
-        }
-
-        async function approveRequestItem(requestId, expiryDays = 30) {
-            const cfg = getAccessConfig();
-            const reqObj = cfg.requests.find(r => r.requestId === requestId);
-            if (!reqObj) return;
-
-            const days = parseInt(expiryDays, 10) || 0;
-            const personalPasskey = generatePersonalPasskey(requestId);
-            const expiresAtMs = computeExpiresAtMs(days);
-            const userId = `USR_${requestId.replace(/[^A-Z0-9]/g, '')}_${Math.random().toString(36).substring(2, 5).toUpperCase()}`;
-
-            const newUser = {
-                userId,
-                requestId: reqObj.requestId,
-                fullName: reqObj.fullName,
-                role: reqObj.role,
-                unit: reqObj.unit,
-                passkey: personalPasskey,
-                expiryDays: days,
-                expiresAtMs,
-                status: 'active',
-                approvedAt: new Date().toLocaleString('th-TH'),
-                updatedAtMs: Date.now(),
-                lastLoginAt: '-'
-            };
-
-            reqObj.status = 'approved';
-            reqObj.issuedPasskey = personalPasskey;
-            reqObj.approvedAt = newUser.approvedAt;
-
-            cfg.users.unshift(newUser);
-            saveAccessConfig(cfg);
-
-            await syncPushRequestToCloud(reqObj, cfg);
-            await syncPushUserToCloud(newUser, cfg);
-
-            showOwnerIssuedPasskeyBox(`${reqObj.fullName} (${reqObj.role}) | อายุ: ${formatExpiryLabel(expiresAtMs)}`, personalPasskey);
-            renderOwnerDashboard();
-            showToast(`อนุมัติและออกรหัส ${personalPasskey} ให้ ${reqObj.fullName} แล้ว`);
-        }
-
-        async function generatePasskeyFromManualRequest() {
-            const reqId = document.getElementById('ownerManualReqIdInput').value.trim().toUpperCase();
-            const days = parseInt(document.getElementById('ownerManualExpiryDays').value, 10) || 0;
-
-            if (!reqId) {
-                showAlertModal('กรุณากรอก Request ID');
-                return;
-            }
-
-            const cfg = getAccessConfig();
-            let reqObj = cfg.requests.find(r => r.requestId === reqId);
-            if (!reqObj) {
-                reqObj = {
-                    requestId: reqId,
-                    deviceId: 'CROSS-DEVICE',
-                    fullName: `ผู้ใช้งาน (${reqId})`,
-                    role: 'บุคลากรทางการแพทย์',
-                    unit: 'กลุ่มงานโภชนศาสตร์',
-                    purpose: 'อนุมัติจาก Request ID',
-                    status: 'approved',
-                    submittedAt: new Date().toLocaleString('th-TH'),
-                    createdAtMs: Date.now()
-                };
-                cfg.requests.unshift(reqObj);
-            }
-
-            const personalPasskey = generatePersonalPasskey(reqId);
-            const expiresAtMs = computeExpiresAtMs(days);
-            const userId = `USR_${reqId.replace(/[^A-Z0-9]/g, '')}_${Math.random().toString(36).substring(2, 5).toUpperCase()}`;
-
-            const newUser = {
-                userId,
-                requestId: reqId,
-                fullName: reqObj.fullName,
-                role: reqObj.role,
-                unit: reqObj.unit,
-                passkey: personalPasskey,
-                expiryDays: days,
-                expiresAtMs,
-                status: 'active',
-                approvedAt: new Date().toLocaleString('th-TH'),
-                updatedAtMs: Date.now(),
-                lastLoginAt: '-'
-            };
-
-            reqObj.status = 'approved';
-            reqObj.issuedPasskey = personalPasskey;
-            reqObj.approvedAt = newUser.approvedAt;
-            cfg.users.unshift(newUser);
-            saveAccessConfig(cfg);
-
-            await syncPushRequestToCloud(reqObj, cfg);
-            await syncPushUserToCloud(newUser, cfg);
-
-            showOwnerIssuedPasskeyBox(`${reqObj.fullName} (${reqId}) | หมดอายุ: ${formatExpiryLabel(expiresAtMs)}`, personalPasskey);
-            renderOwnerDashboard();
-            showToast(`สร้างรหัสผ่านส่วนตัว ${personalPasskey} สำเร็จ`);
-        }
-
-        function showOwnerIssuedPasskeyBox(metaText, passkey) {
-            document.getElementById('issuedPasskeyBox').classList.remove('hidden');
-            document.getElementById('ownerIssuedMetaText').textContent = metaText;
-            document.getElementById('ownerIssuedPasskeyCode').textContent = passkey;
-        }
-
-        function copyOwnerIssuedPasskey() {
-            const key = document.getElementById('ownerIssuedPasskeyCode').textContent.trim();
-            if (key) copyToClipboard(key, `คัดลอกรหัส ${key} เรียบร้อยแล้ว`);
-        }
-
-        async function rejectRequestItem(requestId) {
-            const cfg = getAccessConfig();
-            const reqObj = cfg.requests.find(r => r.requestId === requestId);
-            if (reqObj) {
-                reqObj.status = 'rejected';
-                await syncPushRequestToCloud(reqObj, cfg);
-            }
-            saveAccessConfig(cfg);
-            renderOwnerDashboard();
-            showToast('ปฏิเสธคำขอเรียบร้อยแล้ว');
-        }
-
-        async function updateUserExpiry(userId, daysVal) {
-            const cfg = getAccessConfig();
-            const user = cfg.users.find(u => u.userId === userId);
-            if (!user) return;
-            const days = parseInt(daysVal, 10) || 0;
-            user.expiryDays = days;
-            user.expiresAtMs = computeExpiresAtMs(days);
-            user.updatedAtMs = Date.now();
-            saveAccessConfig(cfg);
-            await syncPushUserToCloud(user, cfg);
-            renderOwnerDashboard();
-            showToast(`อัปเดตวันหมดอายุของ ${user.fullName} เป็น "${formatExpiryLabel(user.expiresAtMs)}" แล้ว`);
-        }
-
-        async function toggleUserSuspendStatus(userId) {
-            const cfg = getAccessConfig();
-            const user = cfg.users.find(u => u.userId === userId);
-            if (!user) return;
-            user.status = user.status === 'suspended' ? 'active' : 'suspended';
-            user.updatedAtMs = Date.now();
-            saveAccessConfig(cfg);
-            await syncPushUserToCloud(user, cfg);
-            renderOwnerDashboard();
-            showToast(user.status === 'suspended' ? `ระงับรหัสของ ${user.fullName} แล้ว` : `เปิดใช้งานรหัสของ ${user.fullName} แล้ว`);
-        }
-
-        async function regenerateUserPasskey(userId) {
-            const cfg = getAccessConfig();
-            const user = cfg.users.find(u => u.userId === userId);
-            if (!user) return;
-            const newPasskey = generatePersonalPasskey(user.userId);
-            user.passkey = newPasskey;
-            user.status = 'active';
-            user.regeneratedAt = new Date().toLocaleString('th-TH');
-            user.updatedAtMs = Date.now();
-            saveAccessConfig(cfg);
-            await syncPushUserToCloud(user, cfg);
-
-            showOwnerIssuedPasskeyBox(`รหัสใหม่ของ ${user.fullName} | หมดอายุ: ${formatExpiryLabel(user.expiresAtMs)}`, newPasskey);
-            renderOwnerDashboard();
-            showToast(`สร้างรหัสผ่านใหม่ ${newPasskey} ให้ ${user.fullName} แล้ว`);
-        }
-
-        async function updateOwnerPasskey() {
-            const nextKey = document.getElementById('newOwnerPasskeyInput').value.trim();
-            if (nextKey.length < 6) {
-                showAlertModal('กรุณากำหนดรหัสผ่านเจ้าของระบบอย่างน้อย 6 ตัวอักษร');
-                return;
-            }
-            const newHash = await hashSecretPasskey(nextKey);
-            const nowMs = Date.now();
-            const cfg = getAccessConfig();
-            cfg.ownerPasskeyHash = newHash;
-            cfg.ownerUpdatedAtMs = nowMs;
-            saveAccessConfig(cfg);
-
-            await syncPushOwnerAuthToCloud({
-                ownerPasskeyHash: newHash,
-                ownerUpdatedAtMs: nowMs
-            }, cfg);
-
-            document.getElementById('newOwnerPasskeyInput').value = '';
-            const hashBadge = document.getElementById('ownerHashStatusBadge');
-            if (hashBadge) hashBadge.textContent = 'ใช้รหัสลับใหม่ของเจ้าของระบบแล้ว';
-            showToast('เข้ารหัสและบันทึกรหัสผ่านลับใหม่ของเจ้าของระบบเรียบร้อยแล้ว');
-        }
-
-        async function saveOwnerSettings() {
-            const emailVal = document.getElementById('ownerEmailInput').value.trim() || DEFAULT_OWNER_EMAIL;
-            const urlVal = document.getElementById('ownerFirebaseUrlInput').value.trim();
-            const supaKeyVal = document.getElementById('ownerSupabaseKeyInput').value.trim();
-            const cfg = getAccessConfig();
-            cfg.ownerEmail = emailVal;
-            cfg.firebaseUrl = urlVal;
-            cfg.supabaseAnonKey = supaKeyVal;
-            saveAccessConfig(cfg);
-
-            if (urlVal && cfg.ownerPasskeyHash) {
-                await syncPushOwnerAuthToCloud({
-                    ownerPasskeyHash: cfg.ownerPasskeyHash,
-                    ownerUpdatedAtMs: cfg.ownerUpdatedAtMs || Date.now()
-                }, cfg);
-            }
-
-            await mergeCloudStateIfConfigured(true);
-            if (activeSession && activeSession.userId) {
-                const localRegs = getRegistry();
-                if (localRegs.length > 0) {
-                    await syncPushUserRegistryToCloud(activeSession.userId, localRegs, cfg);
-                }
-                await syncPullUserRegistryFromCloud(activeSession.userId, cfg);
-                refreshPatientRegistryDropdown();
-            }
-            renderOwnerDashboard();
-            showToast('บันทึกการตั้งค่าและซิงก์ข้อมูลข้ามเครื่องเรียบร้อยแล้ว');
-        }
-
-        function copyPreconfiguredSnippet() {
-            const urlVal = document.getElementById('ownerFirebaseUrlInput').value.trim();
-            const supaKeyVal = document.getElementById('ownerSupabaseKeyInput').value.trim();
-            if (!urlVal) {
-                showAlertModal('กรุณากรอก Cloud Database URL ก่อนคัดลอกโค้ดสำหรับฝังในไฟล์');
-                return;
-            }
-            const snippet = `const EMBEDDED_CLOUD_CONFIG = {\n    databaseUrl: '${urlVal.replace(/'/g, "\\'")}',\n    supabaseAnonKey: '${supaKeyVal.replace(/'/g, "\\'")}'\n};`;
-            copyToClipboard(snippet, 'คัดลอกโค้ด EMBEDDED_CLOUD_CONFIG สำหรับนำไปวางใน index.html แล้ว');
-        }
-
-        function renderOwnerDashboard() {
-            const cfg = getAccessConfig();
-            const pendingReqs = cfg.requests.filter(r => r.status === 'pending');
-            document.getElementById('pendingCountBadge').textContent = pendingReqs.length;
-
-            const reqContainer = document.getElementById('ownerRequestsList');
-            if (pendingReqs.length === 0) {
-                reqContainer.innerHTML = `<div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-500">ไม่มีรายการคำขอที่รออนุมัติในขณะนี้</div>`;
-            } else {
-                reqContainer.innerHTML = pendingReqs.map(r => `
-                    <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-2xs space-y-2.5 text-xs">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-mono font-bold text-[#005c38] bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">${r.requestId}</span>
-                                <span class="font-bold text-slate-800 text-sm">${r.fullName}</span>
-                                <span class="text-slate-600 font-medium">(${r.role})</span>
-                            </div>
-                            <span class="text-[11px] text-slate-400">${r.submittedAt || ''}</span>
-                        </div>
-                        <div class="text-slate-600"><strong>หน่วยงาน:</strong> ${r.unit}</div>
-                        <div class="text-slate-700 bg-slate-50 px-3 py-2 rounded-xl"><strong>เหตุผล/หมายเหตุ:</strong> ${r.purpose}</div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-slate-600">อายุรหัส:</span>
-                                <select id="reqExpirySelect_${r.requestId}" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
-                                    <option value="0">ไม่หมดอายุ</option>
-                                    <option value="7">7 วัน</option>
-                                    <option value="30" selected>30 วัน</option>
-                                    <option value="90">90 วัน</option>
-                                    <option value="180">180 วัน</option>
-                                </select>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="approveRequestItem('${r.requestId}', document.getElementById('reqExpirySelect_${r.requestId}').value)" class="bg-[#005c38] hover:bg-[#00482b] text-white font-bold px-3.5 py-1.5 rounded-lg transition cursor-pointer">
-                                    <i class="fa-solid fa-check mr-1"></i>อนุมัติ & ออกรหัส
-                                </button>
-                                <button type="button" onclick="rejectRequestItem('${r.requestId}')" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
-                                    <i class="fa-solid fa-xmark mr-1"></i>ปฏิเสธ
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            const usrContainer = document.getElementById('ownerUsersList');
-            if (cfg.users.length === 0) {
-                usrContainer.innerHTML = `<div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-500">ยังไม่มีบัญชีผู้ใช้งานที่ได้รับอนุมัติ</div>`;
-            } else {
-                usrContainer.innerHTML = cfg.users.map(u => {
-                    const isExpired = u.expiresAtMs && Date.now() > u.expiresAtMs;
-                    const isSuspended = u.status === 'suspended';
-                    let stateBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">ใช้งานได้</span>';
-                    if (isSuspended) stateBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">ถูกระงับ</span>';
-                    else if (isExpired) stateBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">หมดอายุ</span>';
-
-                    return `
-                        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs">
-                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="font-bold text-slate-800 text-sm">${u.fullName}</span>
-                                    <span class="text-slate-600">(${u.role} | ${u.unit})</span>
-                                    ${stateBadge}
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-mono font-bold text-[#005c38] bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">${u.passkey}</span>
-                                    <button type="button" onclick="copyToClipboard('${u.passkey}', 'คัดลอกรหัส ${u.passkey} แล้ว')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg cursor-pointer" title="คัดลอกรหัส">
-                                        <i class="fa-regular fa-copy"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600">
-                                <div>
-                                    <span>วันหมดอายุปัจจุบัน: <strong class="text-slate-800">${formatExpiryLabel(u.expiresAtMs)}</strong></span>
-                                    <span class="ml-3">เข้าใช้ล่าสุด: ${u.lastLoginAt || '-'}</span>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <select onchange="updateUserExpiry('${u.userId}', this.value)" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
-                                        <option value="">-- กำหนดวันหมดอายุ --</option>
-                                        <option value="0">ไม่มีวันหมดอายุ</option>
-                                        <option value="7">ต่ออายุ 7 วัน</option>
-                                        <option value="30">ต่ออายุ 30 วัน</option>
-                                        <option value="90">ต่ออายุ 90 วัน</option>
-                                        <option value="180">ต่ออายุ 180 วัน</option>
-                                    </select>
-                                    <button type="button" onclick="toggleUserSuspendStatus('${u.userId}')" class="${isSuspended ? 'bg-[#005c38] hover:bg-[#00482b] text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} font-bold px-3 py-1 rounded-lg cursor-pointer">
-                                        <i class="fa-solid ${isSuspended ? 'fa-play' : 'fa-ban'} mr-1"></i>${isSuspended ? 'เปิดใช้งาน' : 'ระงับรหัส'}
-                                    </button>
-                                    <button type="button" onclick="regenerateUserPasskey('${u.userId}')" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-3 py-1 rounded-lg cursor-pointer">
-                                        <i class="fa-solid fa-rotate mr-1"></i>สร้างรหัสใหม่
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-        }
-
-        // ==================== INITIALIZATION (NO DEMO CASE) ====================
-        window.onload = async function() {
-            await mergeCloudStateIfConfigured();
-            showMandatoryAccessGate();
-            const todayStr = new Date().toISOString().split('T')[0];
-            document.getElementById('assessDate').value = todayStr;
-            evaluateSpent();
-            toggleTubeFeedingModule();
-            updateAutoCalculations();
-            refreshPatientRegistryDropdown();
-        };
-
+        let currentClinicalState = null, nafManualOverride = false, activeSession = null;
+        let registryCache = [], busy = false;
+        function getRegistry(){ return structuredClone(registryCache); }
+        async function manualCloudSyncNow(){ if(!activeSession || busy) return; try { await window.secureRefresh(); showToast('ซิงก์ข้อมูลแล้ว'); } catch(e){showAlertModal('ซิงก์ไม่สำเร็จ');} }
+        function lockWorkspaceSession(){ window.secureLogout(); }
         // ==================== UI & CLINICAL HELPERS ====================
         function handleCkdToggle(checkbox) {
             if (!checkbox.checked) return;
@@ -2561,10 +1213,7 @@
                 return;
             }
             const s = currentClinicalState;
-            document.getElementById('printMetaInfo').innerHTML = `
-                <div><strong>HN:</strong> ${s.hn || '-'} | <strong>ชื่อ-สกุล:</strong> ${s.patientName || '-'}</div>
-                <div><strong>วันที่ประเมิน:</strong> ${s.assessDateThai} | <strong>ผู้บันทึก:</strong> ${activeSession ? activeSession.fullName : '-'}</div>
-            `;
+            document.getElementById('printMetaInfo').textContent = `HN: ${s.hn || '-'} | ชื่อ-สกุล: ${s.patientName || '-'} | วันที่: ${s.assessDateThai} | ผู้บันทึก: ${activeSession?.fullName || '-'}`;
             window.print();
         }
 
@@ -2752,7 +1401,8 @@
             };
         }
 
-        function processNutritionAssessment(saveToRegistry = true) {
+        async function processNutritionAssessment(saveToRegistry = true) {
+            if (!activeSession || busy) return;
             const assessDate = document.getElementById('assessDate').value;
             const hn = document.getElementById('patientHN').value.trim();
             const patientName = document.getElementById('patientName').value.trim();
@@ -2794,7 +1444,7 @@
                 bmiBadgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
             } else if (bmi < 25.0) {
                 bmiCategory = 'น้ำหนักเกิน (Overweight)';
-                bmiBadgeColor = 'bg-amber-50 text-amber-700 border-amber-200';
+                bmiBadgeColor = 'bg-amber-50 text-amber-700 border-emerald-200';
             } else if (bmi < 30.0) {
                 bmiCategory = 'โรคอ้วนระดับ 1 (Obese Class I)';
                 bmiBadgeColor = 'bg-orange-50 text-orange-700 border-orange-200';
@@ -3152,7 +1802,7 @@
 
             if (saveToRegistry) {
                 generateSoapNote(false);
-                saveCurrentCaseToRegistry();
+                if (!(await saveCurrentCaseToRegistry())) return;
                 showToast('ประมวลผลและบันทึกเคสลงทะเบียนของบัญชีนี้เรียบร้อยแล้ว');
             }
         }
@@ -3202,26 +1852,6 @@ ${s.planText}
         }
 
         // ==================== PER-USER ISOLATED PATIENT REGISTRY ====================
-        function getActiveRegistryStorageKey() {
-            const ownerKey = activeSession && activeSession.userId ? activeSession.userId : 'GUEST_UNAUTHENTICATED';
-            return `${REGISTRY_BASE_KEY}${ownerKey}`;
-        }
-
-        function getRegistry() {
-            try {
-                return JSON.parse(localStorage.getItem(getActiveRegistryStorageKey())) || [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveRegistry(data, pushToCloud = true) {
-            localStorage.setItem(getActiveRegistryStorageKey(), JSON.stringify(data));
-            if (pushToCloud && activeSession && activeSession.userId) {
-                syncPushUserRegistryToCloud(activeSession.userId, data);
-            }
-        }
-
         function captureFormRawValues() {
             const form = document.getElementById('nutritionForm');
             const data = {
@@ -3241,8 +1871,8 @@ ${s.planText}
             return data;
         }
 
-        function saveCurrentCaseToRegistry() {
-            if (!currentClinicalState) return;
+        async function saveCurrentCaseToRegistry() {
+            if (!currentClinicalState || !activeSession || busy) return false;
             const s = currentClinicalState;
             const caseId = `${s.assessDate}_${s.hn || 'NOHN'}_${s.patientName || 'NONAME'}`;
 
@@ -3266,22 +1896,9 @@ ${s.planText}
                 updatedAt: new Date().toISOString()
             };
 
-            let registry = getRegistry();
-            const existingIdx = registry.findIndex(item => item.id === caseId);
-            if (existingIdx >= 0) {
-                registry[existingIdx] = record;
-            } else {
-                registry.unshift(record);
-            }
-            saveRegistry(registry);
-            refreshPatientRegistryDropdown(caseId);
+            try { await window.secureWrite(record); refreshPatientRegistryDropdown(caseId); return true; } catch(e){ showAlertModal('บันทึกไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อและสิทธิ์'); return false; }
         }
-
-        function saveSoapEditsToRegistry() {
-            if (!currentClinicalState) return;
-            saveCurrentCaseToRegistry();
-            showToast('บันทึก SOAP Note ที่แก้ไขลงทะเบียนของบัญชีนี้แล้ว');
-        }
+        async function saveSoapEditsToRegistry(){ if(await saveCurrentCaseToRegistry()) showToast('บันทึก SOAP Note แล้ว'); }
 
         function refreshPatientRegistryDropdown(selectedId = '') {
             const filterDate = document.getElementById('filterDate').value;
@@ -3339,17 +1956,15 @@ ${s.planText}
             showToast(`โหลดข้อมูลผู้ป่วย ${record.patientName} เรียบร้อยแล้ว`);
         }
 
-        function deleteSelectedCase() {
+        async function deleteSelectedCase() {
             const select = document.getElementById('savedCaseSelect');
             const caseId = select.value;
             if (!caseId) {
                 showAlertModal('กรุณาเลือกรายชื่อผู้ป่วยก่อนกดลบ');
                 return;
             }
-            let registry = getRegistry().filter(item => item.id !== caseId);
-            saveRegistry(registry);
-            refreshPatientRegistryDropdown();
-            showToast('ลบข้อมูลเคสออกจากทะเบียนของบัญชีนี้แล้ว');
+            if (!activeSession || busy || !confirm('ยืนยันลบเคสนี้?')) return;
+            try { await window.secureDelete(caseId); refreshPatientRegistryDropdown(); showToast('ลบเคสแล้ว'); } catch(e){showAlertModal('ลบไม่สำเร็จ');}
         }
 
         function exportRegistryToCSV() {
@@ -3398,5 +2013,24 @@ ${s.planText}
             showToast('ล้างแบบฟอร์มพร้อมรับเคสใหม่แล้ว');
         }
     </script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth, signInWithEmailAndPassword, signOut, setPersistence, inMemoryPersistence, sendPasswordResetEmail, onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getDatabase, ref, get, set, remove} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+const app=initializeApp({apiKey:'AIzaSyDEddiYIAmM4ssMRONIsUITjqkzlfkz0hc',authDomain:'nathawi-nutrition-cdss.firebaseapp.com',databaseURL:'https://nathawi-nutrition-cdss-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'nathawi-nutrition-cdss',appId:'1:494483659751:web:c779aa7cdfdc1d85b93b42'});
+const auth=getAuth(app), db=getDatabase(app), el=id=>document.getElementById(id);
+await setPersistence(auth,inMemoryPersistence);
+const status=t=>el('loginStatus').textContent=t;
+function hide(){activeSession=null;registryCache=[];el('secureWorkspace').hidden=true;el('secureWorkspace').inert=true;el('accessGateScreen').hidden=false;resetForm();el('soapNoteTextarea').value='';for(const id of ['assessmentOutput','pesOutput','planOutput','metricCards','printMetaInfo'])el(id).textContent='';refreshPatientRegistryDropdown();}
+function uid(){if(!activeSession || auth.currentUser?.uid!==activeSession.userId)throw Error('No session');return activeSession.userId;}
+async function key(id){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id))),x=>x.toString(16).padStart(2,'0')).join('');}
+window.secureRefresh=async()=>{const u=uid();const snap=await get(ref(db,'patientRecords/'+u));if(uid()!==u)throw Error('Session changed');registryCache=Object.values(snap.val()||{});refreshPatientRegistryDropdown();};
+window.secureWrite=async record=>{const u=uid();busy=true;try{const k=await key(record.id);if(uid()!==u)throw Error('Session changed');await set(ref(db,'patientRecords/'+u+'/'+k),JSON.parse(JSON.stringify(record)));await window.secureRefresh();}finally{busy=false;}};
+window.secureDelete=async id=>{const u=uid();busy=true;try{const k=await key(id);if(uid()!==u)throw Error('Session changed');await remove(ref(db,'patientRecords/'+u+'/'+k));await window.secureRefresh();}finally{busy=false;}};
+window.secureLogout=async()=>{if(busy){showAlertModal('กรุณารอการบันทึก');return;}hide();await signOut(auth);};
+onAuthStateChanged(auth,async user=>{hide();if(!user){status('เข้าสู่ระบบด้วยบัญชีที่ได้รับอนุมัติ');el('loginButton').disabled=false;return;}try{const p=(await get(ref(db,'profiles/'+user.uid))).val();if(!p||p.status!=='active'||auth.currentUser?.uid!==user.uid)throw Error('Not approved');activeSession={userId:user.uid,fullName:p.fullName,role:p.role,unit:p.unit};await window.secureRefresh();el('activeUserNameLabel').textContent=p.fullName;el('secureWorkspace').hidden=false;el('secureWorkspace').inert=false;el('accessGateScreen').hidden=true;}catch(e){await signOut(auth);status('บัญชียังไม่ได้รับอนุมัติ หรือฐานข้อมูลไม่พร้อม');}});
+el('loginForm').onsubmit=async e=>{e.preventDefault();el('loginButton').disabled=true;try{await signInWithEmailAndPassword(auth,el('loginEmail').value.trim(),el('loginPassword').value);}catch(e){status('เข้าสู่ระบบไม่สำเร็จ');el('loginButton').disabled=false;}finally{el('loginPassword').value='';}};
+el('resetPassword').onclick=async()=>{try{await sendPasswordResetEmail(auth,el('loginEmail').value.trim());status('หากบัญชีมีอยู่ ระบบจะส่งอีเมลรีเซ็ตรหัสผ่าน');}catch(e){status('กรุณาตรวจสอบอีเมลและลองใหม่');}};
+</script>
 </body>
 </html>
